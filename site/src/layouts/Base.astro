@@ -1,0 +1,51 @@
+---
+import '../styles/global.css';
+import { IS_PRODUCTION } from '../lib/env';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const SITE_NAME = 'Comptes publics pour les nuls';
+const REPO_URL = 'https://github.com/devsparkles/comptes-publics-pour-les-nuls';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title === 'Accueil' ? SITE_NAME : `${title} · ${SITE_NAME}`;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!IS_PRODUCTION && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="fr_FR" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="container">
+        <a class="site-name" href="/">Comptes publics <span>pour les nuls</span></a>
+      </div>
+    </header>
+    <div class="phase-banner container">
+      <strong class="tag">Bêta</strong>
+      <span>Projet citoyen indépendant, en construction. <a href={`${REPO_URL}/issues/new?template=erreur-donnee.md`}>Signaler une erreur</a></span>
+    </div>
+    <main id="contenu" class="container">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <p>Projet citoyen indépendant et open source, sans lien avec la Cour des comptes ni avec aucune administration.</p>
+        <p><a href={REPO_URL}>Code source</a> · Code sous licence MIT · Données sous Licence Ouverte Etalab 2.0</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+/* Principes inspirés du GOV.UK Design System : lisibilité, sobriété, une colonne. Voir docs/DESIGN.md. */
+:root {
+  --text: #0b0c0c;
+  --muted: #505a5f;
+  --border: #b1b4b6;
+  --bg: #ffffff;
+  --bg-alt: #f3f2f1;
+  --link: #1d4ed8;
+  --link-visited: #4c2c92;
+  --focus: #ffdd00;
+  --accent: #1d4ed8;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --max: 60rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); font-size: 1.1875rem; line-height: 1.5; color: var(--text); background: var(--bg); }
+.container { max-width: var(--max); margin: 0 auto; padding: 0 var(--space-3); }
+
+h1 { font-size: 2rem; line-height: 1.1; margin: var(--space-5) 0 var(--space-4); }
+h2 { font-size: 1.5rem; line-height: 1.2; margin: var(--space-5) 0 var(--space-3); }
+p { margin: 0 0 var(--space-3); max-width: 40em; }
+.lead { font-size: 1.5rem; line-height: 1.35; }
+.list { padding-left: var(--space-4); }
+.list li { margin-bottom: var(--space-2); }
+
+@media (min-width: 40rem) {
+  .container { padding: 0 var(--space-5); }
+  h1 { font-size: 3rem; }
+  h2 { font-size: 2.25rem; }
+}
+
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+a:visited { color: var(--link-visited); }
+a:hover { text-decoration-thickness: 3px; }
+a:focus-visible { outline: 3px solid transparent; background: var(--focus); color: var(--text); box-shadow: 0 -2px var(--focus), 0 4px var(--text); text-decoration: none; }
+
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { position: static; display: block; padding: var(--space-2) var(--space-3); background: var(--focus); color: var(--text); }
+
+.site-header { background: var(--text); color: #fff; border-bottom: 10px solid var(--accent); }
+.site-header .container { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+.site-name, .site-name:visited { color: #fff; font-weight: 700; font-size: 1.5rem; text-decoration: none; }
+.site-name span { font-weight: 400; }
+.site-name:focus-visible { color: var(--text); }
+
+.phase-banner { padding-top: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); font-size: 1rem; display: flex; gap: var(--space-2); align-items: baseline; }
+.tag { background: var(--accent); color: #fff; padding: 2px 8px; font-size: 0.875rem; letter-spacing: 0.03em; text-transform: uppercase; }
+
+main { padding-bottom: var(--space-6); }
+.site-footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding: var(--space-5) 0; font-size: 1rem; color: var(--muted); }

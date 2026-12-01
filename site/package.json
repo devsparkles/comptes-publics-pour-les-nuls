@@ -1,0 +1,17 @@
+{
+  "name": "comptes-publics-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:noindex": "node scripts/check-noindex.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
+  }
+}
