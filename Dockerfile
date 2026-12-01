@@ -8,6 +8,9 @@ ENV SITE_URL=$SITE_URL SITE_ENV=$SITE_ENV ASTRO_TELEMETRY_DISABLED=1
 COPY site/package.json site/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY site/ ./
+# Données canoniques et contenus éditoriaux, lus au build (aucun accès réseau)
+COPY data/canonical /app/data/canonical
+COPY content /app/content
 RUN npm run build && npm run check:noindex
 
 # Étape 2 : service statique, utilisateur non-root, port 8080

@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allSources, observationsBySource, type Source } from '../../lib/data';
+
+export function getStaticPaths() {
+  return allSources().map((source) => ({ params: { id: source.id }, props: { source } }));
+}
+
+const { source } = Astro.props as { source: Source };
+const observations = observationsBySource(source.id);
+const zones = [...new Set(observations.map((o) => o.zone))].sort();
+const periodes = observations.map((o) => o.periode).sort();
+const nf = new Intl.NumberFormat('fr-FR');
+const METHODES: Record<string, string> = {
+  api: 'Récupérée automatiquement via l’API officielle de l’éditeur',
+  csv: 'Fichier publié par l’éditeur',
+  llm_valide: 'Extraite d’un PDF par une IA locale, citation vérifiée automatiquement puis validée par un humain',
+};
+---
+<Base title={source.titre} description={`Source : ${source.editeur}, ${source.titre}.`}>
+  <p class="caption">Source</p>
+  <h1>{source.titre}</h1>
+  <dl class="summary">
+    <div><dt>Éditeur</dt><dd>{source.editeur}</dd></div>
+    <div><dt>Données d'origine</dt><dd><a href={source.url} rel="noopener">{source.url}</a></dd></div>
+    <div><dt>Mise à jour par l'éditeur</dt><dd>{source.mise_a_jour}</dd></div>
+    <div><dt>Méthode de collecte</dt><dd>{METHODES[source.methode] ?? source.methode}</dd></div>
+    <div><dt>Licence</dt><dd>{source.licence}</dd></div>
+    <div><dt>Chiffres utilisés sur le site</dt><dd>{nf.format(observations.length)}{periodes.length > 0 && ` (${periodes[0]} à ${periodes.at(-1)}, ${zones.length} zones)`}</dd></div>
+    <div><dt>Identifiant</dt><dd><code>{source.id}</code></dd></div>
+  </dl>
+  <p><a href="/sources/">Toutes les sources</a> · <a href="/methodologie/">Méthodologie</a></p>
+</Base>

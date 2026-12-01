@@ -1,0 +1,29 @@
+---
+/**
+ * Affiche un chiffre canonique avec sa source. Le build échoue si l'id n'existe pas.
+ * Le popover HTML natif fonctionne sans JavaScript, au clavier, et se ferme avec Échap.
+ */
+import { getObservation, getSource } from '../lib/data';
+import { formatValue, UNIT_SUFFIX } from '../lib/format';
+import { reportUrl, nextDomId } from '../lib/site';
+
+interface Props { id: string; }
+const { id } = Astro.props;
+const obs = getObservation(id);
+const source = getSource(obs.source_id);
+const displayed = formatValue(obs.valeur, obs.unite);
+const popoverId = nextDomId('chiffre');
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+---
+<span class="chiffre"><button type="button" class="chiffre__valeur" popovertarget={popoverId} aria-label={`${displayed} ${UNIT_SUFFIX[obs.unite] ?? ''} : voir la source`}>{displayed}</button><span id={popoverId} popover class="chiffre__popover" role="dialog" aria-label="Source du chiffre">
+    <strong class="chiffre__titre">{displayed} <span class="chiffre__unite">{UNIT_SUFFIX[obs.unite]}</span></strong>
+    <span class="chiffre__ligne"><b>Source</b> : <a href={`/sources/${source.id}/`}>{source.editeur}, {source.titre}</a></span>
+    <span class="chiffre__ligne"><b>Année</b> : {obs.periode}{obs.statut === 'provisoire' && <> (<a href="/glossaire/#provisoire">provisoire</a>)</>}</span>
+    <span class="chiffre__ligne"><b>Mise à jour de la source</b> : {source.mise_a_jour}</span>
+    {obs.methode === 'calcul' && <span class="chiffre__ligne"><b>Calcul</b> : {obs.formule}</span>}
+    <span class="chiffre__ligne chiffre__liens">
+      <a href={source.url} rel="noopener">Données d'origine</a>
+      <a href={reportUrl(id, displayed, pageUrl)} rel="noopener">Signaler une erreur</a>
+    </span>
+    <code class="chiffre__id">{id}</code>
+  </span></span>

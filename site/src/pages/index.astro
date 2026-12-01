@@ -1,13 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
+import Chiffre from '../components/Chiffre.astro';
+import Terme from '../components/Terme.astro';
 ---
 <Base title="Accueil" description="Comprendre où va l'argent public en France : dette, ministères, impôts, comparaisons européennes. Chaque chiffre est sourcé.">
   <h1>Où va l'argent public&nbsp;?</h1>
   <p class="lead">
-    Chaque année, plus de la moitié de la richesse produite en France passe par les caisses publiques.
-    Ce site explique simplement où elle va, en comparaison avec nos voisins européens.
+    En 2024, les dépenses de l'ensemble des <Terme id="apu">administrations publiques</Terme> françaises représentaient
+    <Chiffre id="fr.cofog.total.pc_pib.2024" /> du <Terme id="pib">PIB</Terme>, soit <Chiffre id="fr.cofog.total.eur_hab.2024" /> par habitant.
   </p>
-  <p>Chaque chiffre affiché indique sa source, son année et le document d'origine.</p>
+  <p>
+    La moyenne des pays de l'Union européenne était de <Chiffre id="eu27_2020.cofog.total.pc_pib.2024" /> du PIB.
+    Le premier poste en France est la protection sociale (retraites, famille, chômage…) : <Chiffre id="fr.cofog.gf10.eur_hab.2024" /> par habitant.
+  </p>
+  <div class="inset">
+    <p><strong>Cliquez sur un chiffre souligné</strong> pour voir sa source, son année et le document d'origine. Ce site n'affiche aucun chiffre sans source.</p>
+  </div>
   <h2>Bientôt</h2>
   <ul class="list">
     <li>La France comparée à 12 pays européens, poste par poste</li>
