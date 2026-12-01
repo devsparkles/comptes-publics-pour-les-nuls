@@ -41,7 +41,32 @@ def cofog_sum_errors(observations: list[Observation]) -> list[str]:
     return errors
 
 
-def validate(observations: list[Observation], sources: list[Source], zones: set[str], cofog_codes: set[str]) -> list[str]:
+DETENTEURS = {"S121", "S122_S123", "S124-S129", "S11_S14_S15", "S2"}
+TOLERANCE_DETENTEURS_PTS = 0.3  # points de PIB (valeurs publiées arrondies à 0,1)
+
+
+def holders_sum_errors(observations: list[Observation]) -> list[str]:
+    totals: dict[tuple[str, str], float] = {}
+    sums: dict[tuple[str, str], float] = defaultdict(float)
+    counts: dict[tuple[str, str], int] = defaultdict(int)
+    for obs in observations:
+        if obs.nomenclature != "detenteur":
+            continue
+        key = (obs.zone, obs.periode)
+        if obs.code == "S1_S2":
+            totals[key] = obs.valeur
+        elif obs.code in DETENTEURS:
+            sums[key] += obs.valeur
+            counts[key] += 1
+    return [
+        f"Détenteurs {k[0]} {k[1]} : somme {sums[k]:.1f} ≠ total {t:.1f}"
+        for k, t in sorted(totals.items())
+        if counts[k] == len(DETENTEURS) and abs(sums[k] - t) > TOLERANCE_DETENTEURS_PTS
+    ]
+
+
+def validate(observations: list[Observation], sources: list[Source], zones: set[str],
+             nomenclatures: dict[str, set[str]]) -> list[str]:
     errors: list[str] = []
     source_ids = {s.id for s in sources}
 
@@ -59,10 +84,14 @@ def validate(observations: list[Observation], sources: list[Source], zones: set[
         errors.extend(observation_errors(obs, source_ids))
         if obs.zone not in zones:
             errors.append(f"{obs.id}: zone inconnue '{obs.zone}'")
-        if obs.nomenclature == "cofog" and obs.code not in cofog_codes:
-            errors.append(f"{obs.id}: code COFOG inconnu '{obs.code}'")
+        known = nomenclatures.get(obs.nomenclature)
+        if known is None:
+            errors.append(f"{obs.id}: nomenclature sans registre '{obs.nomenclature}'")
+        elif obs.code not in known:
+            errors.append(f"{obs.id}: code {obs.nomenclature} inconnu '{obs.code}'")
 
     errors.extend(cofog_sum_errors(observations))
+    errors.extend(holders_sum_errors(observations))
     return errors
 
 
@@ -71,7 +100,7 @@ def main() -> int:
         read_observations(CANONICAL / "observations.csv"),
         read_sources(CANONICAL / "sources.csv"),
         read_codes(REGISTRY / "zones.csv", "code"),
-        read_codes(REGISTRY / "nomenclatures" / "cofog.csv", "code"),
+        {path.stem: read_codes(path, "code") for path in (REGISTRY / "nomenclatures").glob("*.csv")},
     )
     for error in errors[:50]:
         print(f"ERREUR  {error}", file=sys.stderr)

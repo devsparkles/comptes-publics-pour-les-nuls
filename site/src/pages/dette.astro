@@ -1,0 +1,186 @@
+---
+import Base from '../layouts/Base.astro';
+import Chiffre from '../components/Chiffre.astro';
+import Terme from '../components/Terme.astro';
+import ChartFigure from '../components/ChartFigure.astro';
+import { renderColumns, renderLines } from '../lib/charts/svg';
+import { COMPARATOR_COLOR, DEBT_COLOR, holders, interestAmongFunctions, latestYear, postesSousInterets, series, zonesWith } from '../lib/dette';
+import { detteContext } from '../lib/dette-data';
+import { formatValue } from '../lib/format';
+import { getSource } from '../lib/data';
+
+const { observations: obs, fonctions, zones, cofogYear, detenteurs } = detteContext();
+const Y = latestYear(obs, 'FR', 'sec', 'GD', 'PC_PIB');
+const debtFr = series(obs, 'FR', 'sec', 'GD', 'PC_PIB');
+const first = debtFr[0];
+const DEFAULT_COMPARATOR = 'EU27_2020';
+
+// 1. Dette en % du PIB : France + pays comparé (zones couvertes par la notification de Maastricht)
+const debtZones = zonesWith(obs, zones, 'sec', 'GD', 'PC_PIB');
+const comparators = debtZones.filter((z) => z.code !== 'FR');
+const debtSeries = Object.fromEntries(debtZones.map((z) => [z.code, series(obs, z.code, 'sec', 'GD', 'PC_PIB')]));
+const lineChart = (zone: string) => renderLines([
+  { key: 'FR', label: 'France', color: DEBT_COLOR, points: debtSeries.FR },
+  { key: zone, label: zones.find((z) => z.code === zone)!.libelle.replace('Moyenne Union européenne (27)', 'Moyenne UE'), color: COMPARATOR_COLOR, points: debtSeries[zone] },
+], { unit: 'PC_PIB', label: `Dette publique en % du PIB, France et ${zone}, ${first.x}-${Y}` });
+const debtRanking = debtZones
+  .map((z) => ({ ...z, v: debtSeries[z.code].find((p) => String(p.x) === Y)?.y }))
+  .filter((z) => z.v !== undefined)
+  .sort((a, b) => b.v! - a.v!);
+
+// 2. Déficit
+const deficit = series(obs, 'FR', 'sec', 'B9', 'PC_PIB');
+const worst = [...deficit].sort((a, b) => a.y - b.y).slice(0, 2).map((p) => p.x);
+const columns = renderColumns(deficit, {
+  unit: 'PC_PIB', label: `Solde public de la France en % du PIB, ${deficit[0].x}-${Y}`, seriesLabel: 'Solde public', color: DEBT_COLOR,
+  reference: { y: -3, label: 'Limite des règles européennes : -3 %' }, labelled: [...worst, deficit.at(-1)!.x],
+});
+const yearsOver3 = deficit.filter((p) => p.y < -3).length;
+
+// 3. Intérêts parmi les postes de dépense (même année que la dernière COFOG complète)
+const interestRows = interestAmongFunctions(obs, fonctions, cofogYear);
+const below = postesSousInterets(interestRows);
+const interestMax = Math.max(...interestRows.map((r) => r.valeur));
+
+// 4. Détenteurs
+const holderYear = latestYear(obs, 'FR', 'detenteur', 'S1_S2', 'PC_PIB');
+const { rows: holderRows } = holders(obs, detenteurs, holderYear);
+const holderMax = Math.max(...holderRows.map((r) => r.valeur));
+const pct = (v: number) => `${Math.round(v * 100)} %`;
+const foreign = holderRows.find((r) => r.code === 'S2');
+const centralBank = holderRows.find((r) => r.code === 'S121');
+
+const srcEdp = getSource('eurostat-gov_10dd_edpt1');
+const srcGgd = getSource('eurostat-gov_10dd_ggd');
+const srcCofog = getSource('eurostat-gov_10a_exp');
+const list = (items: string[]) => items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} et ${items.at(-1)}`;
+---
+<Base title="La dette et le déficit" description={`La dette publique française fin ${Y} : montant, évolution depuis ${first.x}, déficit, charge d'intérêts et détenteurs, comparés à l'Europe.`}>
+  <p class="caption">Comprendre</p>
+  <h1>La dette et le déficit</h1>
+  <p class="lead">
+    Fin {Y}, la <Terme id="dette-publique">dette publique</Terme> française atteignait <Chiffre id={`fr.sec.gd.eur_m.${Y}`} />,
+    soit <Chiffre id={`fr.sec.gd.pc_pib.${Y}`} /> du <Terme id="pib">PIB</Terme> ou <Chiffre id={`fr.sec.gd.eur_hab.${Y}`} /> par habitant.
+  </p>
+
+  <div class="tiles">
+    <div class="tile"><span class="tile__label">Dette fin {Y}</span><span class="tile__value"><Chiffre id={`fr.sec.gd.pc_pib.${Y}`} /></span><span class="tile__hint">du PIB</span></div>
+    <div class="tile"><span class="tile__label"><Terme id="deficit-public">Déficit</Terme> en {Y}</span><span class="tile__value"><Chiffre id={`fr.sec.b9.pc_pib.${Y}`} /></span><span class="tile__hint">du PIB</span></div>
+    <div class="tile"><span class="tile__label">Intérêts payés en {Y}</span><span class="tile__value"><Chiffre id={`fr.sec.d41pay.eur_m.${Y}`} /></span><span class="tile__hint">soit <Chiffre id={`fr.sec.d41pay.pc_pib.${Y}`} /> du PIB</span></div>
+  </div>
+
+  <h2>Comment la dette a évolué</h2>
+  <p>
+    La dette est passée de <Chiffre id={`fr.sec.gd.pc_pib.${first.x}`} /> du PIB en {first.x} à <Chiffre id={`fr.sec.gd.pc_pib.${Y}`} /> en {Y}.
+    Elle a surtout augmenté lors de la crise financière de 2008-2009 et de la crise sanitaire de 2020.
+  </p>
+  <form class="controls" id="debt-controls">
+    <div class="field">
+      <label for="debt-zone">Comparer avec</label>
+      <select id="debt-zone" name="zone">
+        {comparators.map((z) => <option value={z.code} selected={z.code === DEFAULT_COMPARATOR}>{z.libelle}</option>)}
+      </select>
+    </div>
+  </form>
+  <ChartFigure chart={lineChart(DEFAULT_COMPARATOR)} id="debt-chart">
+    <p slot="caption" class="chart-title">Dette publique, en % du PIB</p>
+    <p class="source-line">Source : <a href={`/sources/${srcEdp.id}/`}>{srcEdp.editeur}, {srcEdp.titre}</a>. La Norvège et la Suisse, hors UE, ne publient pas cette série harmonisée.</p>
+  </ChartFigure>
+  <script type="application/json" id="debt-series" set:html={JSON.stringify({ series: debtSeries, zones: debtZones.map((z) => ({ code: z.code, libelle: z.libelle })) })} />
+
+  <details class="details">
+    <summary>Dette en {Y} dans les pays comparés (tableau)</summary>
+    <table class="table">
+      <thead><tr><th scope="col">Pays</th><th scope="col" class="num">Dette en % du PIB</th></tr></thead>
+      <tbody>{debtRanking.map((z) => <tr><th scope="row">{z.libelle}</th><td class="num">{formatValue(z.v!, 'PC_PIB')}</td></tr>)}</tbody>
+    </table>
+  </details>
+
+  <h2>Le déficit, année après année</h2>
+  <p>
+    Chaque année de déficit s'ajoute à la dette. Depuis {deficit[0].x}, le déficit a dépassé 3&nbsp;% du PIB
+    {yearsOver3} années sur {deficit.length}. Ce seuil est fixé par les règles budgétaires européennes.
+  </p>
+  <ChartFigure chart={columns} id="deficit-chart">
+    <div slot="caption">
+      <p class="chart-title">Solde public de la France, en % du PIB (négatif = déficit)</p>
+      <ul class="legend" aria-label="Légende"><li><span class="legend__key legend__key--dash"></span>Limite des règles européennes : déficit de 3&nbsp;% du PIB</li></ul>
+    </div>
+    <p class="source-line">Source : <a href={`/sources/${srcEdp.id}/`}>{srcEdp.editeur}, {srcEdp.titre}</a>.</p>
+  </ChartFigure>
+
+  <h2>Ce que coûtent les intérêts</h2>
+  <p>
+    En {cofogYear}, les intérêts de la dette ont coûté <Chiffre id={`fr.sec.d41pay.eur_m.${cofogYear}`} />,
+    plus que {below.length ? list(below.map((r) => r.libelle.toLowerCase())) : 'aucun autre grand poste'}.
+  </p>
+  <figure class="pbars">
+    <p class="chart-title">Dépenses publiques de la France en {cofogYear}, en milliards d'euros</p>
+    <ol class="pbars__list">
+      {interestRows.map((r) => (
+        <li class={`pbars__row pbars__row--single${r.highlight ? ' is-highlight' : ''}`}>
+          <span class="pbars__label">{r.libelle}</span>
+          <div class="pbars__track">
+            <span class={`pbars__bar ${r.highlight ? 'pbars__bar--a' : 'pbars__bar--muted'}`} style={`--w:${(r.valeur / interestMax).toFixed(4)}`}></span>
+            <span class="pbars__val">{formatValue(r.valeur, 'EUR_M')}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="source-line">
+      Sources : <a href={`/sources/${srcCofog.id}/`}>Eurostat, dépenses par fonction</a> et <a href={`/sources/${srcEdp.id}/`}>Eurostat, intérêts versés</a>, {cofogYear}.
+      Les intérêts font aussi partie du poste « Services généraux » : cette comparaison ne les additionne pas.
+    </p>
+  </figure>
+
+  <h2>Qui détient la dette&nbsp;?</h2>
+  <p>
+    Fin {holderYear}, {foreign && pct(foreign.part)} de la dette française était détenue par des investisseurs étrangers
+    {centralBank && <>et {pct(centralBank.part)} par la Banque de France, dans le cadre de l'<Terme id="eurosysteme">Eurosystème</Terme></>}.
+  </p>
+  <figure class="pbars">
+    <p class="chart-title">Détenteurs de la dette publique française fin {holderYear}</p>
+    <ol class="pbars__list">
+      {holderRows.map((r) => (
+        <li class="pbars__row pbars__row--single">
+          <span class="pbars__label">{r.libelle}<span class="pbars__hint">{r.detail}</span></span>
+          <div class="pbars__track">
+            <span class="pbars__bar pbars__bar--a" style={`--w:${(r.valeur / holderMax).toFixed(4)}`}></span>
+            <span class="pbars__val"><strong>{pct(r.part)}</strong> ({formatValue(r.valeur, 'PC_PIB')} du PIB)</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="source-line">Source : <a href={`/sources/${srcGgd.id}/`}>{srcGgd.editeur}, {srcGgd.titre}</a>. Part = montant détenu ÷ dette totale.</p>
+  </figure>
+
+  <h2>Comment lire ces chiffres</h2>
+  <ul class="list">
+    <li>La dette couvre l'État, la Sécurité sociale et les collectivités locales, selon la définition commune aux pays de l'Union européenne (dite « de Maastricht »).</li>
+    <li>Exprimer la dette en % du PIB permet de la comparer à la richesse produite en un an, et entre pays de tailles différentes. Ce n'est pas une somme à rembourser en un an : la dette est remboursée et renouvelée en continu.</li>
+    <li>Les chiffres de l'année la plus récente peuvent être révisés.</li>
+  </ul>
+</Base>
+
+<script>
+  import { renderLines } from '../lib/charts/svg';
+  import { attachHover } from '../lib/charts/hover';
+  import { COMPARATOR_COLOR, DEBT_COLOR } from '../lib/dette';
+
+  const data = JSON.parse(document.getElementById('debt-series')!.textContent!);
+  const figure = document.getElementById('debt-chart')!;
+  const select = document.getElementById('debt-zone') as HTMLSelectElement;
+  const name = (code: string) => (data.zones.find((z: { code: string }) => z.code === code)?.libelle ?? code).replace('Moyenne Union européenne (27)', 'Moyenne UE');
+
+  select.addEventListener('change', () => {
+    const zone = select.value;
+    const chart = renderLines([
+      { key: 'FR', label: 'France', color: DEBT_COLOR, points: data.series.FR },
+      { key: zone, label: name(zone), color: COMPARATOR_COLOR, points: data.series[zone] },
+    ], { unit: 'PC_PIB', label: `Dette publique en % du PIB, France et ${name(zone)}` });
+    figure.querySelector('svg')!.outerHTML = chart.svg;
+    figure.querySelector('script[type="application/json"]')!.textContent = JSON.stringify(chart.meta);
+    attachHover(figure);
+  });
+  document.getElementById('debt-controls')!.addEventListener('submit', (e) => e.preventDefault());
+</script>
