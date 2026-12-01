@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Chiffre from '../components/Chiffre.astro';
+import Terme from '../components/Terme.astro';
+import { DEFAULT_COMPARATOR, REFERENCE_ZONE, headline, renderBars, renderTable } from '../lib/compare';
+import { COMPARE_SOURCE_ID, compareModel } from '../lib/compare-data';
+import { getSource } from '../lib/data';
+
+const model = compareModel();
+const source = getSource(COMPARE_SOURCE_ID);
+const comparators = model.zones.filter((z) => z.code !== REFERENCE_ZONE);
+const provisoire = model.valeurs[REFERENCE_ZONE]?.GF10?.PC_PIB?.statut === 'provisoire';
+const totalFr = `fr.cofog.total.pc_pib.${model.annee}`;
+const totalUe = `eu27_2020.cofog.total.pc_pib.${model.annee}`;
+---
+<Base title="La France comparée" description={`Les dépenses publiques de la France comparées à celles de 12 pays européens, poste par poste (${model.annee}).`}>
+  <p class="caption">Comparer</p>
+  <h1>La France comparée à ses voisins</h1>
+  <p class="lead">
+    En {model.annee}, les dépenses publiques françaises représentaient <Chiffre id={totalFr} /> du <Terme id="pib">PIB</Terme>,
+    contre <Chiffre id={totalUe} /> en moyenne dans l'Union européenne. Où se trouve l'écart&nbsp;?
+  </p>
+
+  <form class="controls" id="cmp-controls" aria-controls="cmp-chart cmp-table">
+    <div class="field">
+      <label for="cmp-zone">Comparer la France avec</label>
+      <select id="cmp-zone" name="zone">
+        {comparators.map((z) => <option value={z.code} selected={z.code === DEFAULT_COMPARATOR}>{z.libelle}</option>)}
+      </select>
+    </div>
+    <fieldset class="field">
+      <legend>Mesure</legend>
+      <div class="radios">
+        <label><input type="radio" name="unit" value="PC_PIB" checked /> En % du PIB</label>
+        <label><input type="radio" name="unit" value="EUR_HAB" /> En € par habitant</label>
+      </div>
+    </fieldset>
+  </form>
+
+  <figure class="pbars" id="cmp-chart">
+    <figcaption>
+      <p class="pbars__headline" id="cmp-headline" aria-live="polite" set:html={headline(model, DEFAULT_COMPARATOR, 'PC_PIB')} />
+      <ul class="legend" aria-label="Légende">
+        <li><span class="legend__key pbars__bar--a"></span>France</li>
+        <li><span class="legend__key pbars__bar--b"></span><span id="cmp-legend-b">{model.zones.find((z) => z.code === DEFAULT_COMPARATOR)?.libelle}</span></li>
+      </ul>
+    </figcaption>
+    <ol class="pbars__list" id="cmp-bars" set:html={renderBars(model, DEFAULT_COMPARATOR, 'PC_PIB')} />
+    <p class="source-line">
+      Source : <a href={`/sources/${source.id}/`}>{source.editeur}, dépenses des administrations publiques par fonction</a>{' '}
+      (nomenclature <Terme id="cofog">COFOG</Terme>), {model.annee}{provisoire && <>, données <a href="/glossaire/#provisoire">provisoires</a></>}. Euros par habitant : calcul à partir de la population Eurostat.
+    </p>
+  </figure>
+
+  <h2>Tous les pays</h2>
+  <p>Le même tableau pour les 13 zones, dans la mesure choisie ci-dessus.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Tableau de tous les pays">
+    <table class="table table--compact" id="cmp-table" set:html={renderTable(model, 'PC_PIB')} />
+  </div>
+  <p><a href="/donnees/france-comparee.csv" download>Télécharger les données (CSV)</a>, avec l'identifiant et la source de chaque valeur.</p>
+
+  <h2>Comment lire ce graphique</h2>
+  <ul class="list">
+    <li>Les dépenses couvrent <strong>toutes</strong> les <Terme id="apu">administrations publiques</Terme> : État, Sécurité sociale et collectivités locales. C'est ce qui permet de comparer des pays organisés différemment.</li>
+    <li><strong>En % du PIB</strong>, on mesure l'effort par rapport à la richesse du pays. <strong>En € par habitant</strong>, on mesure le montant dépensé pour chaque personne : un pays plus riche peut dépenser plus par habitant tout en dépensant moins en % du PIB.</li>
+    <li>Les écarts ne disent pas, à eux seuls, si une dépense est efficace : ils indiquent où regarder.</li>
+  </ul>
+
+  <script type="application/json" id="cmp-model" set:html={JSON.stringify(model)} />
+</Base>
+
+<script>
+  import { headline, renderBars, renderTable, type CompareModel, type Unit } from '../lib/compare';
+
+  const model: CompareModel = JSON.parse(document.getElementById('cmp-model')!.textContent!);
+  const form = document.getElementById('cmp-controls') as HTMLFormElement;
+  const bars = document.getElementById('cmp-bars')!;
+  const table = document.getElementById('cmp-table')!;
+  const title = document.getElementById('cmp-headline')!;
+  const legendB = document.getElementById('cmp-legend-b')!;
+
+  function update() {
+    const data = new FormData(form);
+    const zone = String(data.get('zone'));
+    const unit = String(data.get('unit')) as Unit;
+    bars.innerHTML = renderBars(model, zone, unit);
+    table.innerHTML = renderTable(model, unit);
+    title.innerHTML = headline(model, zone, unit);
+    legendB.textContent = model.zones.find((z) => z.code === zone)?.libelle ?? zone;
+  }
+
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (event) => event.preventDefault());
+</script>

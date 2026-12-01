@@ -1,14 +1,14 @@
-code,libelle,groupe
-FR,France,france
-DE,Allemagne,ue
-IT,Italie,ue
-ES,Espagne,ue
-NL,Pays-Bas,ue
-BE,Belgique,ue
-AT,Autriche,ue
-SE,Suède,nordique
-DK,Danemark,nordique
-FI,Finlande,nordique
-NO,Norvège,nordique
-CH,Suisse,autre
-EU27_2020,Moyenne Union européenne (27),agregat
+code,libelle,groupe,avec_article
+FR,France,france,la France
+DE,Allemagne,ue,l'Allemagne
+IT,Italie,ue,l'Italie
+ES,Espagne,ue,l'Espagne
+NL,Pays-Bas,ue,les Pays-Bas
+BE,Belgique,ue,la Belgique
+AT,Autriche,ue,l'Autriche
+SE,Suède,nordique,la Suède
+DK,Danemark,nordique,le Danemark
+FI,Finlande,nordique,la Finlande
+NO,Norvège,nordique,la Norvège
+CH,Suisse,autre,la Suisse
+EU27_2020,Moyenne Union européenne (27),agregat,la moyenne européenne
