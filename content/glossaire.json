@@ -58,5 +58,35 @@
     "id": "eurosysteme",
     "terme": "Eurosystème",
     "definition": "La Banque centrale européenne et les banques centrales nationales de la zone euro, dont la Banque de France. Depuis 2015, elles ont acheté une partie des dettes publiques pour soutenir l'économie."
+  },
+  {
+    "id": "prevision",
+    "terme": "Prévision budgétaire",
+    "definition": "Montant inscrit dans un projet de loi de finances (PLF) ou voté dans la loi de finances (LFI) : c'est ce que l'État prévoit ou s'autorise à dépenser, pas ce qu'il a effectivement dépensé."
+  },
+  {
+    "id": "mission",
+    "terme": "Mission (budget de l'État)",
+    "definition": "Grande politique publique du budget de l'État (Défense, Justice, Enseignement scolaire…). Le Parlement vote les crédits mission par mission. Une mission regroupe des programmes, chacun confié à un responsable."
+  },
+  {
+    "id": "titre-2",
+    "terme": "Dépenses de personnel (titre 2)",
+    "definition": "Rémunérations, cotisations sociales et pensions des agents de l'État. Dans le budget de l'État, elles forment le « titre 2 »."
+  },
+  {
+    "id": "plf",
+    "terme": "Projet de loi de finances (PLF)",
+    "definition": "Budget de l'État proposé chaque automne par le Gouvernement au Parlement. Une fois voté, il devient la loi de finances initiale (LFI)."
+  },
+  {
+    "id": "rap",
+    "terme": "Rapport annuel de performance (RAP)",
+    "definition": "Document publié chaque printemps pour chaque programme du budget : il compare les objectifs fixés l'année précédente (dans le projet annuel de performance, PAP) aux résultats obtenus."
+  },
+  {
+    "id": "operateur",
+    "terme": "Opérateur de l'État",
+    "definition": "Organisme distinct de l'État mais financé et contrôlé par lui : universités, CNRS, France Travail, Météo-France… Ses agents ne sont pas comptés dans les emplois de l'État."
   }
 ]

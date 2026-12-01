@@ -5,8 +5,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .io import read_codes, read_observations, read_sources
-from .schema import Observation, Source, observation_errors
+from .io import read_codes, read_observations, read_performance, read_sources
+from .schema import RESULTATS, Observation, Performance, Source, observation_errors
 
 ROOT = Path(__file__).resolve().parent.parent
 CANONICAL = ROOT / "data" / "canonical"
@@ -65,8 +65,26 @@ def holders_sum_errors(observations: list[Observation]) -> list[str]:
     ]
 
 
+def performance_errors(rows: list[Performance], source_ids: set[str], missions: set[str]) -> list[str]:
+    errors = []
+    seen: set[str] = set()
+    for row in rows:
+        if row.id in seen:
+            errors.append(f"performance {row.id}: identifiant en double")
+        seen.add(row.id)
+        if row.source_id not in source_ids:
+            errors.append(f"performance {row.id}: source inconnue '{row.source_id}'")
+        if row.mission not in missions:
+            errors.append(f"performance {row.id}: mission inconnue '{row.mission}'")
+        if row.resultat not in RESULTATS:
+            errors.append(f"performance {row.id}: résultat inconnu '{row.resultat}'")
+        if not row.sous_indicateur:
+            errors.append(f"performance {row.id}: libellé vide")
+    return errors
+
+
 def validate(observations: list[Observation], sources: list[Source], zones: set[str],
-             nomenclatures: dict[str, set[str]]) -> list[str]:
+             nomenclatures: dict[str, set[str]], performance: list[Performance] = ()) -> list[str]:
     errors: list[str] = []
     source_ids = {s.id for s in sources}
 
@@ -92,6 +110,7 @@ def validate(observations: list[Observation], sources: list[Source], zones: set[
 
     errors.extend(cofog_sum_errors(observations))
     errors.extend(holders_sum_errors(observations))
+    errors.extend(performance_errors(list(performance), source_ids, nomenclatures.get("mission", set())))
     return errors
 
 
@@ -101,6 +120,7 @@ def main() -> int:
         read_sources(CANONICAL / "sources.csv"),
         read_codes(REGISTRY / "zones.csv", "code"),
         {path.stem: read_codes(path, "code") for path in (REGISTRY / "nomenclatures").glob("*.csv")},
+        read_performance(CANONICAL / "performance.csv"),
     )
     for error in errors[:50]:
         print(f"ERREUR  {error}", file=sys.stderr)

@@ -1,10 +1,10 @@
 import unittest
 
-from pipeline.build import cofog, dette
+from pipeline.build import cofog, dette, ministeres
 from pipeline.jsonstat import iter_cells
 from pipeline.schema import Observation, Source
 from pipeline.sources.eurostat import dataset_url
-from pipeline.validate import cofog_sum_errors, holders_sum_errors, validate
+from pipeline.validate import cofog_sum_errors, holders_sum_errors, performance_errors, validate
 
 
 def jsonstat(dims: dict[str, list[str]], values: dict[str, float], status: dict[str, str] | None = None) -> dict:
@@ -128,6 +128,52 @@ class EurostatUrlTest(unittest.TestCase):
         b = dataset_url("ds", {"unit": "PC_GDP", "geo": ["DE", "FR"]})
         self.assertEqual(a, b)
         self.assertTrue(a.endswith("ds?geo=DE&geo=FR&unit=PC_GDP"))
+
+
+def credit(mission: str, titre: str, cp: float, typebudget: str = "BG") -> dict:
+    return {"typebudget": typebudget, "exercice": 2025, "mission": mission, "titre": titre, "credit_de_paiement": cp}
+
+
+def rap(code: str, ordre, sous: str | None, atteinte: str | None, secteur: str = "Programme") -> dict:
+    return {"type_de_secteur": secteur, "code_externe_indicateur": code, "ordre_ssi": ordre, "code_mission": "JA",
+            "code_programme": 101.0, "programme": "Accès au droit", "libelle_objectif": "Objectif",
+            "libelle_indicateur": "Délai de traitement", "libelle_sous_indicateur": sous, "unite": "jours",
+            "evolution": "Baisse", "exec_2024": "52,9", "2025_cible": "<45", "exec_2025": "50\u202f000",
+            "atteinte_de_la_cible_2025": atteinte}
+
+
+class MinisteresTest(unittest.TestCase):
+    def test_credits_by_mission_with_personnel_and_total_in_millions(self):
+        rows = [credit("EC", "2", 80e9), credit("EC", "3", 8e9), credit("DA", "5", 10e9),
+                credit("XC", "2", 1e9, typebudget="BA")]
+        obs = {o.id: o for o in ministeres.credits_observations(rows)}
+        self.assertEqual(obs["fr.mission.ec.eur_m.2025"].valeur, 88000)
+        self.assertEqual(obs["fr.mission.ec.personnel.eur_m.2025"].valeur, 80000)
+        self.assertEqual(obs["fr.mission.da.personnel.eur_m.2025"].valeur, 0)
+        self.assertEqual(obs["fr.mission.total.eur_m.2025"].valeur, 98000)  # budget annexe exclu
+        self.assertTrue(all(o.statut == "prevision" and o.formule for o in obs.values()))
+
+    def test_etpt_sums_programmes(self):
+        rows = [{"code_mission": "EC", "etpt_lfi_2023": 1000.5}, {"code_mission": "EC", "etpt_lfi_2023": 0.25}]
+        obs = {o.id: o.valeur for o in ministeres.etpt_observations(rows)}
+        self.assertEqual(obs, {"fr.mission.ec.etpt.2023": 1000.75, "fr.mission.total.etpt.2023": 1000.75})
+
+    def test_performance_keeps_programmes_maps_results_and_dedupes(self):
+        rows = [rap("P101-1-1", 500.0, "Délai moyen", "cible atteinte"),
+                rap("P101-1-1", 500.0, "Délai moyen (bis)", "absence amélioration"),
+                rap("P101-1-2", None, None, "donnée non retenue"),
+                rap("P101-1-1", 500.0, "Délai moyen", "amélioration", secteur="Mission")]
+        perf = ministeres.performance_rows(rows)
+        self.assertEqual([p.id for p in perf], ["p101-1-1.500", "p101-1-1.500.2", "p101-1-2"])
+        self.assertEqual([p.resultat for p in perf], ["atteinte", "sans_amelioration", "non_renseigne"])
+        self.assertEqual(perf[2].sous_indicateur, "Délai de traitement")  # repli sur l'indicateur
+        self.assertEqual(perf[0].programme, "101")
+        self.assertEqual(perf[0].realise_2025, "50 000")
+
+    def test_performance_validation(self):
+        perf = ministeres.performance_rows([rap("P1-1-1", 1.0, "x", "cible atteinte")])
+        self.assertEqual(performance_errors(perf, {ministeres.SOURCE_RAP}, {"JA"}), [])
+        self.assertTrue(performance_errors(perf, set(), {"XX"}))
 
 
 if __name__ == "__main__":

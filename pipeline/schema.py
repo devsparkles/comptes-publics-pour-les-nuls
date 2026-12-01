@@ -6,7 +6,7 @@ from dataclasses import dataclass, fields
 
 UNITES = frozenset({"PC_PIB", "PC_TOT", "EUR_MD", "EUR_M", "EUR_HAB", "ETPT", "NB", "PCT"})
 METHODES = frozenset({"api", "csv", "llm_valide", "calcul"})
-STATUTS = frozenset({"provisoire", "definitif"})
+STATUTS = frozenset({"provisoire", "definitif", "prevision"})  # prevision : montant voté ou proposé, pas encore exécuté
 
 
 @dataclass(frozen=True)
@@ -35,6 +35,28 @@ class Observation:
     statut: str
     methode: str
     formule: str = ""
+
+
+RESULTATS = frozenset({"atteinte", "amelioration", "sans_amelioration", "non_renseigne"})
+
+
+@dataclass(frozen=True)
+class Performance:
+    """Un sous-indicateur de performance tel que publié (valeurs textuelles : unités et formats hétérogènes)."""
+    id: str
+    mission: str
+    programme: str
+    programme_libelle: str
+    objectif: str
+    indicateur: str
+    sous_indicateur: str
+    unite: str
+    sens: str
+    realise_2024: str
+    cible_2025: str
+    realise_2025: str
+    resultat: str
+    source_id: str
 
 
 def columns(cls) -> list[str]:

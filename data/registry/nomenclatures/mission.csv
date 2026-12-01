@@ -1,0 +1,49 @@
+code,libelle,libelle_nuls
+TOTAL,Toutes les missions,Ensemble du budget de l'État
+AA,Action extérieure de l'État,"Diplomatie, ambassades, consulats"
+AB,Administration générale et territoriale de l'État,"Préfectures, élections, cultes"
+AC,"Agriculture, alimentation, forêt et affaires rurales","Aides agricoles nationales, sécurité sanitaire des aliments, forêt"
+AD,Aide publique au développement,Aide aux pays en développement
+AQ,Audiovisuel public,"France Télévisions, Radio France, Arte…"
+AV,Investir pour la France de 2030,Plan d'investissement France 2030
+CA,Conseil et contrôle de l'État,"Conseil d'État, Cour des comptes, Conseil économique, social et environnemental"
+CB,Culture,"Patrimoine, création, transmission des savoirs"
+DA,Défense,"Armées, équipements militaires, personnel de la défense"
+DB,Économie,"Soutien aux entreprises, statistiques (Insee), commerce extérieur"
+DC,Direction de l'action du Gouvernement,"Services du Premier ministre, cybersécurité"
+EB,Engagements financiers de l'État,Surtout les intérêts de la dette de l'État
+EC,Enseignement scolaire,"Écoles, collèges, lycées : surtout le salaire des enseignants"
+GA,Gestion des finances publiques,"Impôts, douanes, comptabilité publique"
+IA,"Immigration, asile et intégration","Accueil des demandeurs d'asile, intégration, éloignement"
+JA,Justice,"Tribunaux, prisons, protection judiciaire de la jeunesse"
+MA,"Médias, livre et industries culturelles","Presse, livre, cinéma, musique"
+MB,"Anciens combattants, mémoire et liens avec la Nation","Pensions et aides aux anciens combattants, mémoire"
+OA,Outre-mer,Crédits spécifiques aux territoires d'outre-mer
+PB,Pouvoirs publics,"Présidence, Assemblée nationale, Sénat, Conseil constitutionnel"
+PC,Crédits non répartis,Réserve pour dépenses imprévues
+PR,Plan de relance,Fin du plan de relance 2020-2022
+RA,Recherche et enseignement supérieur,"Universités, organismes de recherche (CNRS…), bourses étudiantes"
+RB,Régimes sociaux et de retraite,"Subventions aux régimes de retraite spéciaux (SNCF, RATP, marins…)"
+RC,Relations avec les collectivités territoriales,"Dotations aux communes, départements et régions"
+RD,Remboursements et dégrèvements,"Impôts remboursés ou annulés (crédits d'impôt, trop-perçus) : de l'argent rendu, pas une politique"
+SA,Santé,"Prévention, aide médicale de l'État"
+SB,Sécurités,"Police, gendarmerie, sécurité civile, sécurité routière"
+SE,"Solidarité, insertion et égalité des chances","Prime d'activité, allocation adulte handicapé, protection des personnes vulnérables"
+SF,"Sport, jeunesse et vie associative","Sport, service civique, associations"
+TA,"Écologie, développement et mobilité durables","Transports, énergie, climat, biodiversité"
+TB,"Travail, emploi et administration des ministères sociaux","Politiques de l'emploi, apprentissage, formation"
+TR,Transformation et fonction publiques,"Modernisation de l'État, rénovation des bâtiments publics"
+VA,Cohésion des territoires,"Aides au logement (APL), hébergement d'urgence, politique de la ville"
+XC,Contrôle et exploitation aériens,Budget annexe : contrôle aérien (DGAC)
+XJ,Publications officielles et information administrative,Budget annexe : Journal officiel
+YB,Gestion du patrimoine immobilier de l'État,Compte spécial : bâtiments de l'État
+YC,Participations financières de l'État,Compte spécial : entreprises détenues par l'État
+YD,Pensions,Compte spécial : retraites des fonctionnaires de l'État
+YE,Contrôle de la circulation et du stationnement routiers,"Compte spécial : radars, amendes"
+YF,Développement agricole et rural,Compte spécial : développement agricole
+YK,Financement des aides aux collectivités pour l'électrification rurale,Compte spécial : électrification rurale
+ZB,Prêts et avances à divers services de l'État ou organismes gérant des services publics,Compte de prêts
+ZC,Avances aux collectivités territoriales,Compte de prêts : avances d'impôts locaux aux collectivités
+ZD,Avances à l'audiovisuel public,Compte de prêts : versement de la contribution à l'audiovisuel
+ZE,Prêts à des États étrangers,Compte de prêts : prêts à d'autres pays
+ZF,Prêts et avances à des particuliers ou à des organismes privés,Compte de prêts

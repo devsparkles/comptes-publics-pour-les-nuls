@@ -16,6 +16,11 @@ export interface Observation {
 export interface Correction {
   date: string; observation_id: string; avant: string; apres: string; motif: string; signalement_url: string;
 }
+export interface Performance {
+  id: string; mission: string; programme: string; programme_libelle: string; objectif: string; indicateur: string;
+  sous_indicateur: string; unite: string; sens: string; realise_2024: string; cible_2025: string; realise_2025: string;
+  resultat: string; source_id: string;
+}
 export interface Terme { id: string; terme: string; definition: string; }
 
 // Le site est construit depuis site/ ; les données sont à la racine du repo (surchargeable pour Docker).
@@ -93,3 +98,11 @@ export const allObservations = (): Observation[] => [...indexes().observations.v
 
 export const nomenclature = (name: string) =>
   parseCsv(read(`data/registry/nomenclatures/${name}.csv`)) as unknown as Fonction[];
+
+let performanceCache: Performance[] | undefined;
+export function allPerformance(): Performance[] {
+  if (performanceCache) return performanceCache;
+  const rows = parseCsv(read('data/canonical/performance.csv')) as unknown as Performance[];
+  for (const row of rows) getSource(row.source_id); // échoue si la source est inconnue
+  return (performanceCache = rows);
+}
