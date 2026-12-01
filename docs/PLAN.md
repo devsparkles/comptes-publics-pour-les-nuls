@@ -71,8 +71,8 @@ Moyens disponibles :
 ### Stack
 | Brique | Choix |
 |---|---|
-| Pipeline | Python 3.10 + venv/pip (requests, pandas, pydantic, PyMuPDF, pdfplumber) |
-| Stockage | CSV canoniques versionnés dans `data/canonical/`, validés par pydantic. Pas de base en prod. |
+| Pipeline | Python 3.10, **bibliothèque standard uniquement** (dataclasses, urllib, csv, unittest) ; dépendances ajoutées seulement si indispensables (PDF : PyMuPDF, pdfplumber) |
+| Stockage | CSV canoniques versionnés dans `data/canonical/`, validés par `pipeline/validate.py`. Pas de base en prod. |
 | Front | Astro 5 en sortie statique + îlots Preact (reçu fiscal, sélecteur de pays, popovers) |
 | Visualisation | SVG rendus au build (d3-scale, d3-shape, d3-sankey) + un tableau HTML équivalent par graphique |
 | IA | Ollama `qwen2.5:14b-instruct-q4_K_M`, `temperature=0`, `format`=JSON schema, une page par appel, en local seulement |

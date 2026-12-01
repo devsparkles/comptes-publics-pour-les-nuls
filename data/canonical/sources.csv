@@ -1,0 +1,3 @@
+id,titre,editeur,url,mise_a_jour,licence,methode
+eurostat-gov_10a_exp,General government expenditure by function (COFOG),Eurostat,https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table,2026-10-21,Eurostat — réutilisation libre avec mention de la source,api
+eurostat-nama_10_pe,Population and employment - national accounts - annual data,Eurostat,https://ec.europa.eu/eurostat/databrowser/view/nama_10_pe/default/table,2026-11-30,Eurostat — réutilisation libre avec mention de la source,api
