@@ -10,6 +10,7 @@ RUN npm ci --no-audit --no-fund
 COPY site/ ./
 # Données canoniques et contenus éditoriaux, lus au build (aucun accès réseau)
 COPY data/canonical /app/data/canonical
+COPY data/registry /app/data/registry
 COPY content /app/content
 RUN npm run build && npm run check:noindex
 

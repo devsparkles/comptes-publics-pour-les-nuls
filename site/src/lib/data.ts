@@ -79,3 +79,14 @@ export function getTerme(id: string): Terme {
 
 export const allTermes = (): Terme[] =>
   [...glossaire().values()].sort((a, b) => a.terme.localeCompare(b.terme, 'fr'));
+
+// ---------- Registres (zones, nomenclature COFOG) ----------
+
+export interface Zone { code: string; libelle: string; groupe: string; avec_article: string; }
+export interface Fonction { code: string; libelle: string; libelle_nuls: string; }
+
+export const zones = (): Zone[] => parseCsv(read('data/registry/zones.csv')) as unknown as Zone[];
+export const cofogFonctions = (): Fonction[] =>
+  (parseCsv(read('data/registry/nomenclatures/cofog.csv')) as unknown as Fonction[]).filter((f) => f.code !== 'TOTAL');
+
+export const allObservations = (): Observation[] => [...indexes().observations.values()];
