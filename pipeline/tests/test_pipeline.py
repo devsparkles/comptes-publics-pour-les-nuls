@@ -1,10 +1,10 @@
 import unittest
 
-from pipeline.build import cofog
+from pipeline.build import cofog, dette
 from pipeline.jsonstat import iter_cells
 from pipeline.schema import Observation, Source
 from pipeline.sources.eurostat import dataset_url
-from pipeline.validate import cofog_sum_errors, validate
+from pipeline.validate import cofog_sum_errors, holders_sum_errors, validate
 
 
 def jsonstat(dims: dict[str, list[str]], values: dict[str, float], status: dict[str, str] | None = None) -> dict:
@@ -67,28 +67,59 @@ class CofogTest(unittest.TestCase):
         self.assertTrue(per_cap.formule)
         self.assertEqual({s.id for s in sources}, {cofog.SOURCE_EXP, cofog.SOURCE_POP})
         self.assertEqual(sources[0].mise_a_jour, "2026-10-21")
-        self.assertEqual(validate(observations, sources, {"DE", "FR"}, {"GF07"}), [])
+        self.assertEqual(validate(observations, sources, {"DE", "FR"}, {"cofog": {"GF07"}}), [])
 
 
 class ValidateTest(unittest.TestCase):
     def test_rejects_observation_without_known_source(self):
-        errors = validate([obs(source_id="inconnue")], [SOURCE], {"FR"}, {"GF07"})
+        errors = validate([obs(source_id="inconnue")], [SOURCE], {"FR"}, {"cofog": {"GF07"}})
         self.assertTrue(any("source inconnue" in e for e in errors))
 
     def test_rejects_calculation_without_formula(self):
-        errors = validate([obs(methode="calcul", source_id="s")], [SOURCE], {"FR"}, {"GF07"})
+        errors = validate([obs(methode="calcul", source_id="s")], [SOURCE], {"FR"}, {"cofog": {"GF07"}})
         self.assertTrue(any("formule" in e for e in errors))
 
     def test_rejects_duplicates_unknown_zone_and_code(self):
-        errors = validate([obs(source_id="s", zone="XX", code="GF99")] * 2, [SOURCE], {"FR"}, {"GF07"})
+        errors = validate([obs(source_id="s", zone="XX", code="GF99")] * 2, [SOURCE], {"FR"}, {"cofog": {"GF07"}})
         joined = " ".join(errors)
-        for expected in ("double", "zone inconnue", "COFOG inconnu"):
+        for expected in ("double", "zone inconnue", "cofog inconnu"):
             self.assertIn(expected, joined)
 
     def test_cofog_sum_must_match_total(self):
         functions = [obs(id=f"f{i}", code=f"GF{i:02d}", valeur=10.0) for i in range(1, 11)]
         self.assertEqual(cofog_sum_errors(functions + [obs(id="t", code="TOTAL", valeur=100.0)]), [])
         self.assertEqual(len(cofog_sum_errors(functions + [obs(id="t", code="TOTAL", valeur=110.0)])), 1)
+
+
+class DetteTest(unittest.TestCase):
+    EDP = jsonstat(
+        {"unit": ["MIO_EUR", "PC_GDP"], "na_item": ["GD", "B9"], "geo": ["FR"], "time": ["2024"]},
+        {"0": 3305000.0, "1": -169600.0, "2": 113.2, "3": -5.8},
+        {"0": "p"},
+    )
+    GGD = jsonstat(
+        {"sector2": ["S1_S2", "S121", "S2"], "geo": ["FR"], "time": ["2024"]},
+        {"0": 112.6, "1": 21.7, "2": 59.7},
+    )
+    POP = jsonstat({"geo": ["FR"], "time": ["2024"]}, {"0": 68800.0})
+
+    def test_build_debt_deficit_holders_and_per_capita(self):
+        observations, sources = dette.build(self.EDP, self.GGD, self.POP)
+        by_id = {o.id: o for o in observations}
+        self.assertEqual(by_id["fr.sec.gd.pc_pib.2024"].valeur, 113.2)
+        self.assertEqual(by_id["fr.sec.b9.pc_pib.2024"].indicateur, "solde_public")
+        self.assertEqual(by_id["fr.sec.gd.eur_m.2024"].statut, "provisoire")
+        self.assertEqual(by_id["fr.sec.gd.eur_hab.2024"].valeur, 48038)  # 3 305 Md€ / 68,8 M hab.
+        self.assertNotIn("fr.sec.b9.eur_hab.2024", by_id)  # €/hab seulement pour la dette
+        self.assertEqual(by_id["fr.detenteur.s2.pc_pib.2024"].valeur, 59.7)
+        self.assertEqual({s.id for s in sources}, {dette.SOURCE_EDP, dette.SOURCE_GGD})
+
+    def test_holders_must_sum_to_total(self):
+        def holder(code, v):
+            return obs(id=f"h.{code}", nomenclature="detenteur", code=code, unite="PC_PIB", valeur=v)
+        parts = [holder(c, v) for c, v in [("S121", 21.7), ("S122_S123", 17.8), ("S124-S129", 12.2), ("S11_S14_S15", 1.2), ("S2", 59.7)]]
+        self.assertEqual(holders_sum_errors(parts + [holder("S1_S2", 112.6)]), [])
+        self.assertEqual(len(holders_sum_errors(parts + [holder("S1_S2", 120.0)])), 1)
 
 
 class EurostatUrlTest(unittest.TestCase):

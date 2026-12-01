@@ -1,0 +1,7 @@
+code,libelle,libelle_nuls
+S1_S2,Total des détenteurs,Total
+S121,Banque centrale,"Banque de France, dans le cadre de l'Eurosystème (achats de la BCE)"
+S122_S123,Banques,Banques et établissements de dépôt
+S124-S129,"Assureurs, fonds et autres institutions financières","Assurances-vie, fonds de pension, fonds d'investissement"
+S11_S14_S15,Ménages et entreprises,Ménages et entreprises non financières
+S2,Reste du monde,"Investisseurs étrangers (banques, fonds, banques centrales d'autres pays)"

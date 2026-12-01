@@ -43,5 +43,20 @@
     "id": "provisoire",
     "terme": "Donnée provisoire",
     "definition": "Chiffre publié avant que tous les comptes soient définitivement clos. Il peut être révisé, en général de quelques dixièmes de point."
+  },
+  {
+    "id": "dette-publique",
+    "terme": "Dette publique (au sens de Maastricht)",
+    "definition": "Tout ce que doivent l'État, la Sécurité sociale et les collectivités locales à leurs prêteurs, après avoir retiré ce qu'ils se doivent entre eux. C'est la définition commune à tous les pays de l'Union européenne."
+  },
+  {
+    "id": "deficit-public",
+    "terme": "Déficit public",
+    "definition": "L'écart, sur une année, entre les dépenses et les recettes de toutes les administrations publiques. Un déficit s'ajoute à la dette : il faut emprunter pour le financer."
+  },
+  {
+    "id": "eurosysteme",
+    "terme": "Eurosystème",
+    "definition": "La Banque centrale européenne et les banques centrales nationales de la zone euro, dont la Banque de France. Depuis 2015, elles ont acheté une partie des dettes publiques pour soutenir l'économie."
   }
 ]

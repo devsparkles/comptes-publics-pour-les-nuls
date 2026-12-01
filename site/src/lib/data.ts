@@ -90,3 +90,6 @@ export const cofogFonctions = (): Fonction[] =>
   (parseCsv(read('data/registry/nomenclatures/cofog.csv')) as unknown as Fonction[]).filter((f) => f.code !== 'TOTAL');
 
 export const allObservations = (): Observation[] => [...indexes().observations.values()];
+
+export const nomenclature = (name: string) =>
+  parseCsv(read(`data/registry/nomenclatures/${name}.csv`)) as unknown as Fonction[];

@@ -1,0 +1,21 @@
+---
+/** Figure SVG + infobulle de survol + métadonnées (lues par lib/charts/hover). */
+import type { Chart } from '../lib/charts/svg';
+
+interface Props { chart: Chart; id: string; }
+const { chart, id } = Astro.props;
+---
+<figure class="chart-figure" data-chart id={id}>
+  <slot name="caption" />
+  <div class="chart-wrap">
+    <Fragment set:html={chart.svg} />
+    <div class="chart-tip" role="status" hidden></div>
+  </div>
+  <script type="application/json" set:html={JSON.stringify(chart.meta)} />
+  <slot />
+</figure>
+
+<script>
+  import { attachHover } from '../lib/charts/hover';
+  document.querySelectorAll<HTMLElement>('[data-chart]').forEach(attachHover);
+</script>
