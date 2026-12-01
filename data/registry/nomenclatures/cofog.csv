@@ -1,0 +1,12 @@
+code,libelle,libelle_nuls
+TOTAL,Total des dépenses publiques,Toutes les dépenses publiques
+GF01,Services généraux des administrations publiques,"Fonctionnement de l'État, intérêts de la dette, aide au développement"
+GF02,Défense,"Armées, équipements militaires"
+GF03,Ordre et sécurité publics,"Police, gendarmerie, justice, prisons, pompiers"
+GF04,Affaires économiques,"Transports, énergie, agriculture, aides aux entreprises"
+GF05,Protection de l'environnement,"Déchets, eaux usées, pollution, biodiversité"
+GF06,Logement et équipements collectifs,"Logement, eau potable, éclairage public, urbanisme"
+GF07,Santé,"Hôpitaux, médecins, médicaments remboursés"
+GF08,"Loisirs, culture et culte","Sport, culture, médias publics"
+GF09,Enseignement,"Écoles, collèges, lycées, universités"
+GF10,Protection sociale,"Retraites, chômage, famille, handicap, dépendance, RSA"

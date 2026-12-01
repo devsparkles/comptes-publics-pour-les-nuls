@@ -1,0 +1,14 @@
+code,libelle,groupe
+FR,France,france
+DE,Allemagne,ue
+IT,Italie,ue
+ES,Espagne,ue
+NL,Pays-Bas,ue
+BE,Belgique,ue
+AT,Autriche,ue
+SE,Suède,nordique
+DK,Danemark,nordique
+FI,Finlande,nordique
+NO,Norvège,nordique
+CH,Suisse,autre
+EU27_2020,Moyenne Union européenne (27),agregat

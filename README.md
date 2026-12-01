@@ -21,6 +21,14 @@ PDF (Cour des comptes, PLFSS, Jaunes)  ──► IA locale (Ollama) ──► v�
 
 L'IA ne publie jamais seule : elle propose un chiffre et une citation exacte. Le code vérifie que la citation figure mot pour mot dans le PDF, puis un humain valide.
 
+## Relancer le pipeline
+
+```sh
+make data      # construit data/canonical (Python 3.10+, aucune dépendance)
+make refresh   # re-télécharge les sources
+make test
+```
+
 Plan détaillé : [docs/PLAN.md](docs/PLAN.md)
 
 ## Contribuer
