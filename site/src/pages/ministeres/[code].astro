@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import Chiffre from '../../components/Chiffre.astro';
+import Terme from '../../components/Terme.astro';
+import { allObservations, allPerformance, getSource, nomenclature, type Performance } from '../../lib/data';
+import { groupPerformance, missionRows, missionSlug, partAtteinte, RESULTAT_LABELS, type MissionRow, type Resultat } from '../../lib/ministeres';
+
+export function getStaticPaths() {
+  return missionRows(allObservations(), nomenclature('mission'), allPerformance())
+    .map((mission) => ({ params: { code: missionSlug(mission.code) }, props: { mission } }));
+}
+
+interface Props { mission: MissionRow; }
+const { mission } = Astro.props;
+const groups = groupPerformance<Performance>(allPerformance(), mission.code);
+const part = partAtteinte(mission.perf);
+const pct = (v: number) => `${Math.round(v * 100)} %`;
+const srcRap = getSource('dbudget-rap25-performance');
+const srcCredits = getSource('dbudget-plf25-depenses');
+const srcEtpt = getSource('dbudget-lfi23-etpt');
+const sens: Record<string, string> = { Hausse: 'plus haut = mieux', Baisse: 'plus bas = mieux', Stabilité: 'à maintenir' };
+---
+<Base title={mission.libelle} description={`Mission « ${mission.libelle} » du budget de l'État : crédits, emplois et résultats des indicateurs de performance.`}>
+  <p class="caption"><a href="/ministeres/">Ministères à la loupe</a></p>
+  <h1>{mission.libelle}</h1>
+  {mission.detail && <p class="lead">{mission.detail}</p>}
+
+  <div class="tiles">
+    {mission.credits && <div class="tile"><span class="tile__label">Crédits prévus pour 2025</span><span class="tile__value"><Chiffre id={mission.credits.id} /></span><span class="tile__hint"><a href={`/sources/${srcCredits.id}/`}>PLF 2025</a></span></div>}
+    {mission.personnel && mission.personnel.valeur > 0 && <div class="tile"><span class="tile__label">dont <Terme id="titre-2">personnel</Terme></span><span class="tile__value"><Chiffre id={mission.personnel.id} /></span><span class="tile__hint">{pct(mission.personnel.valeur / mission.credits!.valeur)} des crédits</span></div>}
+    {mission.etpt && <div class="tile"><span class="tile__label">Emplois autorisés en 2023</span><span class="tile__value"><Chiffre id={mission.etpt.id} /></span><span class="tile__hint"><Terme id="etpt">ETPT</Terme>, <a href={`/sources/${srcEtpt.id}/`}>LFI 2023</a></span></div>}
+  </div>
+
+  {mission.indicateurs > 0 ? (
+    <>
+      <h2>Objectifs et résultats 2025</h2>
+      <p>
+        {mission.indicateurs} indicateurs suivis.
+        {part !== undefined && <> Parmi ceux dont le résultat est publié, <strong>{pct(part)} ont atteint leur cible</strong>.</>}
+        {mission.perf.non_renseigne > 0 && <> Résultat non publié pour {mission.perf.non_renseigne}.</>}
+      </p>
+      <ul class="legend-results">
+        {(Object.keys(RESULTAT_LABELS) as Resultat[]).map((k) => (
+          <li><span aria-hidden="true" class={`result result--${k}`}>{RESULTAT_LABELS[k].symbole}</span> {RESULTAT_LABELS[k].label} : {mission.perf[k]}</li>
+        ))}
+      </ul>
+      {groups.map((g) => (
+        <section class="programme">
+          <h3>Programme {g.programme} : {g.libelle}</h3>
+          {g.objectifs.map((o) => (
+            <div class="table-scroll" tabindex="0" role="region" aria-label={`Indicateurs : ${o.objectif}`}>
+              <table class="table table--perf">
+                <caption>Objectif : {o.objectif}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Indicateur</th>
+                    <th scope="col" class="num">2024</th>
+                    <th scope="col" class="num">Cible 2025</th>
+                    <th scope="col" class="num">Résultat 2025</th>
+                    <th scope="col">Bilan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {o.items.map((i) => (
+                    <tr id={i.id}>
+                      <th scope="row">{i.sous_indicateur}<span class="perf__meta">{[i.unite, sens[i.sens]].filter(Boolean).join(' · ')}</span></th>
+                      <td class="num">{i.realise_2024 || '–'}</td>
+                      <td class="num">{i.cible_2025 || '–'}</td>
+                      <td class="num">{i.realise_2025 || '–'}</td>
+                      <td><span aria-hidden="true" class={`result result--${i.resultat}`}>{RESULTAT_LABELS[i.resultat as Resultat].symbole}</span> {RESULTAT_LABELS[i.resultat as Resultat].label}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </section>
+      ))}
+      <p class="source-line">
+        Source : <a href={`/sources/${srcRap.id}/`}>{srcRap.editeur}, {srcRap.titre}</a>. Valeurs reproduites telles que publiées.
+        Le bilan est celui indiqué par l'administration.
+      </p>
+    </>
+  ) : (
+    <p>Aucun indicateur de performance n'est publié pour cette mission.</p>
+  )}
+
+  <p><a href="/ministeres/">← Toutes les missions</a></p>
+</Base>

@@ -1,0 +1,152 @@
+---
+import Base from '../../layouts/Base.astro';
+import Chiffre from '../../components/Chiffre.astro';
+import Terme from '../../components/Terme.astro';
+import { allObservations, allPerformance, getObservation, getSource, nomenclature } from '../../lib/data';
+import { formatValue } from '../../lib/format';
+import { countResults, missionRows, missionSlug, partAtteinte, RESULTAT_LABELS, RESULTATS } from '../../lib/ministeres';
+
+const perf = allPerformance();
+const rows = missionRows(allObservations(), nomenclature('mission'), perf);
+
+const totalCp = getObservation('fr.mission.total.eur_m.2025');
+const totalEtpt = getObservation('fr.mission.total.etpt.2023');
+const credits = rows.filter((r) => r.credits);
+const cpMax = Math.max(...credits.map((r) => r.credits!.valeur));
+const emplois = rows.filter((r) => r.etpt).sort((a, b) => b.etpt!.valeur - a.etpt!.valeur);
+const etptMax = emplois[0].etpt!.valeur;
+const premierEmployeur = emplois[0];
+
+const suivis = rows.filter((r) => r.indicateurs > 0);
+const totaux = countResults(perf);
+const part = partAtteinte(totaux)!;
+const publies = totaux.atteinte + totaux.amelioration + totaux.sans_amelioration;
+
+const pct = (v: number) => `${Math.round(v * 100)} %`;
+const nf = new Intl.NumberFormat('fr-FR');
+const srcCredits = getSource('dbudget-plf25-depenses');
+const srcEtpt = getSource('dbudget-lfi23-etpt');
+const srcRap = getSource('dbudget-rap25-performance');
+---
+<Base title="Ministères à la loupe" description="Le budget de l'État mission par mission, ses emplois, et les objectifs fixés comparés aux résultats obtenus.">
+  <p class="caption">Comprendre</p>
+  <h1>Ministères à la loupe</h1>
+  <p class="lead">
+    Pour 2025, le budget général de l'État prévoyait <Chiffre id={totalCp.id} /> de dépenses, dont{' '}
+    <Chiffre id="fr.mission.total.personnel.eur_m.2025" /> pour payer ses agents.
+  </p>
+  <p>
+    Cette page ne couvre que l'État. La Sécurité sociale et les collectivités locales ont leurs propres budgets :
+    l'ensemble des dépenses publiques est sur la page <a href="/comparer/">La France comparée</a>.
+  </p>
+
+  <div class="tiles">
+    <div class="tile"><span class="tile__label">Budget général 2025</span><span class="tile__value"><Chiffre id={totalCp.id} /></span><span class="tile__hint"><Terme id="prevision">prévu</Terme> au <Terme id="plf">PLF</Terme> 2025</span></div>
+    <div class="tile"><span class="tile__label"><Terme id="titre-2">Dépenses de personnel</Terme></span><span class="tile__value"><Chiffre id="fr.mission.total.personnel.eur_m.2025" /></span><span class="tile__hint">salaires, cotisations et pensions</span></div>
+    <div class="tile"><span class="tile__label">Emplois de l'État</span><span class="tile__value"><Chiffre id={totalEtpt.id} /></span><span class="tile__hint"><Terme id="etpt">ETPT</Terme> autorisés en 2023</span></div>
+  </div>
+
+  <h2>Le budget, <Terme id="mission">mission</Terme> par mission</h2>
+  <p>
+    Chaque mission correspond à une grande politique publique.{' '}
+    {credits[0].code === 'RD' && <>La plus grosse ligne, « {credits[0].libelle} », n'en est pas une : ce sont des impôts que l'État rend ou annule (crédits d'impôt, trop-perçus).</>}
+  </p>
+  <figure class="pbars">
+    <p class="chart-title">Crédits de paiement du budget général prévus pour 2025, par mission</p>
+    <ol class="pbars__list">
+      {credits.map((r) => (
+        <li class="pbars__row pbars__row--single">
+          <span class="pbars__label"><a href={`/ministeres/${missionSlug(r.code)}/`}>{r.libelle}</a><span class="pbars__hint">{r.detail}{r.personnel && r.personnel.valeur / r.credits!.valeur >= 0.05 && <> · dépenses de personnel : {pct(r.personnel.valeur / r.credits!.valeur)}</>}</span></span>
+          <div class="pbars__track">
+            <span class="pbars__bar pbars__bar--a" style={`--w:${(r.credits!.valeur / cpMax).toFixed(4)}`}></span>
+            <span class="pbars__val">{formatValue(r.credits!.valeur, 'EUR_M')}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="source-line">
+      Source : <a href={`/sources/${srcCredits.id}/`}>{srcCredits.editeur}, {srcCredits.titre}</a>.
+      Montants proposés par le Gouvernement avant le vote du Parlement : ils ont pu être modifiés depuis.
+    </p>
+  </figure>
+
+  <h2>Où travaillent les agents de l'État&nbsp;?</h2>
+  <p>
+    « {premierEmployeur.libelle} » regroupe {pct(premierEmployeur.etpt!.valeur / totalEtpt.valeur)} des emplois de l'État :
+    surtout des enseignants. Les emplois des <Terme id="operateur">opérateurs</Terme> (universités, CNRS, France Travail…)
+    ne sont pas comptés ici, ce qui explique le faible nombre pour la recherche et l'enseignement supérieur.
+  </p>
+  <figure class="pbars">
+    <p class="chart-title">Plafonds d'emplois votés pour 2023, par mission, en <abbr title="équivalent temps plein travaillé">ETPT</abbr></p>
+    <ol class="pbars__list">
+      {emplois.map((r) => (
+        <li class="pbars__row pbars__row--single">
+          <span class="pbars__label"><a href={`/ministeres/${missionSlug(r.code)}/`}>{r.libelle}</a></span>
+          <div class="pbars__track">
+            <span class="pbars__bar pbars__bar--a" style={`--w:${(r.etpt!.valeur / etptMax).toFixed(4)}`}></span>
+            <span class="pbars__val">{formatValue(r.etpt!.valeur, 'ETPT')}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="source-line">
+      Source : <a href={`/sources/${srcEtpt.id}/`}>{srcEtpt.editeur}, {srcEtpt.titre}</a>.
+      2023 est la dernière année publiée en données ouvertes, par mission.
+    </p>
+  </figure>
+
+  <h2>Objectifs fixés, résultats obtenus</h2>
+  <p>
+    Chaque année, chaque programme du budget se fixe des objectifs chiffrés, puis publie ses résultats dans un{' '}
+    <Terme id="rap">rapport annuel de performance</Terme>. En 2025, sur {nf.format(publies)} indicateurs dont le résultat
+    est publié, <strong>{pct(part)} ont atteint leur cible</strong>. Pour {nf.format(totaux.non_renseigne)} autres, le résultat n'a pas été publié.
+  </p>
+  <ul class="legend-results">
+    {RESULTATS.map((k) => <li><span aria-hidden="true" class="result">{RESULTAT_LABELS[k].symbole}</span> <strong>{RESULTAT_LABELS[k].court}</strong> : {RESULTAT_LABELS[k].label.toLowerCase()}</li>)}
+  </ul>
+  <p class="chart-title" id="perf-title">Résultats 2025 des indicateurs de performance, par mission</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="perf-title">
+    <table class="table table--compact" aria-labelledby="perf-title">
+      <thead>
+        <tr>
+          <th scope="col">Mission</th>
+          <th scope="col" class="num">Indicateurs</th>
+          {RESULTATS.map((k) => <th scope="col" class="num" title={RESULTAT_LABELS[k].label}><span aria-hidden="true">{RESULTAT_LABELS[k].symbole} </span>{RESULTAT_LABELS[k].court}</th>)}
+          <th scope="col" class="num">Part atteinte<sup>*</sup></th>
+        </tr>
+      </thead>
+      <tbody>
+        {suivis.map((r) => {
+          const p = partAtteinte(r.perf);
+          return (
+            <tr>
+              <th scope="row"><a href={`/ministeres/${missionSlug(r.code)}/`}>{r.libelle}</a></th>
+              <td class="num">{r.indicateurs}</td>
+              {RESULTATS.map((k) => <td class="num">{r.perf[k]}</td>)}
+              <td class="num">{p === undefined ? '–' : pct(p)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Ensemble</th>
+          <td class="num">{perf.length}</td>
+          {RESULTATS.map((k) => <td class="num">{totaux[k]}</td>)}
+          <td class="num">{pct(part)}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="source-line">
+    Source : <a href={`/sources/${srcRap.id}/`}>{srcRap.editeur}, {srcRap.titre}</a>.
+    * Parmi les indicateurs dont le résultat est publié.
+  </p>
+
+  <h2>Comment lire ces chiffres</h2>
+  <ul class="list">
+    <li>Les objectifs sont fixés par chaque administration elle-même. Une cible manquée peut venir d'une cible ambitieuse ou de facteurs extérieurs ; une cible atteinte peut venir d'une cible prudente.</li>
+    <li>Les indicateurs n'ont pas tous le même poids : un délai de traitement de dossier et le niveau des élèves comptent chacun pour un.</li>
+    <li>Le budget de l'État est présenté par mission (nomenclature française). Les comparaisons européennes utilisent une autre classification, par fonction : les deux ne s'additionnent pas.</li>
+  </ul>
+</Base>

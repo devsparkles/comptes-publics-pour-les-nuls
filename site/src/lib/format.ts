@@ -9,6 +9,7 @@ export const UNIT_SUFFIX: Record<string, string> = {
   PC_PIB: 'du PIB',
   PC_TOT: 'des dépenses publiques',
   EUR_HAB: 'par habitant',
+  ETPT: 'emplois en équivalent temps plein',
 };
 
 export function formatValue(valeur: number, unite: string): string {

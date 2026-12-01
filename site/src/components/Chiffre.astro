@@ -18,7 +18,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 <span class="chiffre"><button type="button" class="chiffre__valeur" popovertarget={popoverId} aria-label={`${displayed} ${UNIT_SUFFIX[obs.unite] ?? ''} : voir la source`}>{displayed}</button><span id={popoverId} popover class="chiffre__popover" role="dialog" aria-label="Source du chiffre">
     <strong class="chiffre__titre">{displayed} <span class="chiffre__unite">{UNIT_SUFFIX[obs.unite]}</span></strong>
     <span class="chiffre__ligne"><b>Source</b> : <a href={`/sources/${source.id}/`}>{source.editeur}, {source.titre}</a></span>
-    <span class="chiffre__ligne"><b>Année</b> : {obs.periode}{obs.statut === 'provisoire' && <> (<a href="/glossaire/#provisoire">provisoire</a>)</>}</span>
+    <span class="chiffre__ligne"><b>Année</b> : {obs.periode}{obs.statut === 'provisoire' && <> (<a href="/glossaire/#provisoire">provisoire</a>)</>}{obs.statut === 'prevision' && <> (<a href="/glossaire/#prevision">prévision</a>, pas une dépense constatée)</>}</span>
     <span class="chiffre__ligne"><b>Mise à jour de la source</b> : {source.mise_a_jour}</span>
     {obs.methode === 'calcul' && <span class="chiffre__ligne"><b>Calcul</b> : {obs.formule}</span>}
     <span class="chiffre__ligne chiffre__liens">

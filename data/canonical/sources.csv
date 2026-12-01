@@ -1,4 +1,7 @@
 id,titre,editeur,url,mise_a_jour,licence,methode
+dbudget-lfi23-etpt,"ETPT par ministere,mission, programme pour le BG et les BA LFI 2023",Direction du budget,https://data.economie.gouv.fr/explore/dataset/etpt-par-ministere-mission-programme-pour-le-bg-et-les-ba-lfi-2023/,2023-03-10,Licence Ouverte v2.0 (Etalab),api
+dbudget-plf25-depenses,PLF 2025 - Dépenses 2025 selon destination,Direction du budget,https://data.economie.gouv.fr/explore/dataset/plf25-depenses-2025-selon-destination/,2024-10-11,Licence Ouverte v2.0 (Etalab),api
+dbudget-rap25-performance,Performance de la dépense (RAP) 2025,Direction du budget,https://data.economie.gouv.fr/explore/dataset/performance-de-la-depense-rap-2025/,2026-06-04,Licence Ouverte v2.0 (Etalab),api
 eurostat-gov_10a_exp,General government expenditure by function (COFOG),Eurostat,https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table,2026-10-21,Eurostat — réutilisation libre avec mention de la source,api
 eurostat-gov_10dd_edpt1,"Government deficit/surplus, debt and associated data",Eurostat,https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table,2026-10-21,Eurostat — réutilisation libre avec mention de la source,api
 eurostat-gov_10dd_ggd,General government debt,Eurostat,https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_ggd/default/table,2026-11-18,Eurostat — réutilisation libre avec mention de la source,api

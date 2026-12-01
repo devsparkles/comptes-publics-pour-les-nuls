@@ -156,3 +156,12 @@ main { padding-bottom: var(--space-6); }
 .details[open] summary { margin-bottom: var(--space-3); }
 .chart .halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 .legend__key--dash { width: 1.5rem; height: 0; border-top: 2px dashed var(--text); border-radius: 0; }
+
+/* Ministères : indicateurs de performance (le texte porte l'information, le symbole la répète) */
+.legend-results { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.result { display: inline-block; width: 1.25em; text-align: center; font-weight: 700; color: var(--text); }
+.programme { margin-top: var(--space-5); }
+.table--perf caption { text-align: left; font-weight: 700; padding: var(--space-2) 0; }
+.table--perf th[scope="row"] { font-weight: 400; min-width: 14rem; }
+.table--perf td { white-space: nowrap; }
+.perf__meta { display: block; color: var(--muted); font-size: 0.875rem; }

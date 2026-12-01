@@ -5,7 +5,7 @@ import csv
 from dataclasses import asdict
 from pathlib import Path
 
-from .schema import Observation, Source, columns
+from .schema import Observation, Performance, Source, columns
 
 
 def _fmt(value) -> str:
@@ -31,6 +31,11 @@ def read_sources(path: Path) -> list[Source]:
 def read_observations(path: Path) -> list[Observation]:
     with path.open(encoding="utf-8") as handle:
         return [Observation(**{**row, "valeur": float(row["valeur"])}) for row in csv.DictReader(handle)]
+
+
+def read_performance(path: Path) -> list[Performance]:
+    with path.open(encoding="utf-8") as handle:
+        return [Performance(**row) for row in csv.DictReader(handle)]
 
 
 def read_codes(path: Path, column: str) -> set[str]:
