@@ -1,0 +1,47 @@
+[
+  {
+    "id": "apu",
+    "terme": "Administrations publiques (APU)",
+    "definition": "L'ensemble des organismes publics : l'État, la Sécurité sociale et les collectivités locales (régions, départements, communes). Quand on parle de « dépense publique », on parle des trois réunis."
+  },
+  {
+    "id": "asso",
+    "terme": "Administrations de sécurité sociale (ASSO)",
+    "definition": "Les caisses de retraite, l'Assurance maladie, les allocations familiales, l'assurance chômage et les hôpitaux publics. C'est le plus gros poste de la dépense publique."
+  },
+  {
+    "id": "apul",
+    "terme": "Administrations publiques locales (APUL)",
+    "definition": "Les régions, départements, communes et intercommunalités, ainsi que certains organismes qui en dépendent."
+  },
+  {
+    "id": "cofog",
+    "terme": "COFOG",
+    "definition": "Classification internationale des dépenses publiques en 10 grandes fonctions (santé, éducation, défense…). Tous les pays européens l'utilisent : c'est ce qui permet de les comparer poste par poste."
+  },
+  {
+    "id": "pib",
+    "terme": "Produit intérieur brut (PIB)",
+    "definition": "La valeur de tout ce qui est produit en un an dans le pays. Exprimer une dépense « en % du PIB » permet de comparer des pays de tailles différentes."
+  },
+  {
+    "id": "prelevements-obligatoires",
+    "terme": "Prélèvements obligatoires",
+    "definition": "Les impôts et les cotisations sociales que ménages et entreprises doivent payer. Ils financent la plus grande partie de la dépense publique ; le reste est financé par d'autres recettes et par l'emprunt (le déficit)."
+  },
+  {
+    "id": "etpt",
+    "terme": "Équivalent temps plein travaillé (ETPT)",
+    "definition": "Unité de mesure des effectifs : un agent à temps plein toute l'année compte pour 1, un agent à mi-temps pour 0,5."
+  },
+  {
+    "id": "niche-fiscale",
+    "terme": "Niche fiscale (dépense fiscale)",
+    "definition": "Une réduction ou exonération d'impôt accordée à certains contribuables ou à certaines activités. Elle ne figure pas dans les dépenses, mais elle coûte de l'argent à l'État sous forme de recettes en moins."
+  },
+  {
+    "id": "provisoire",
+    "terme": "Donnée provisoire",
+    "definition": "Chiffre publié avant que tous les comptes soient définitivement clos. Il peut être révisé, en général de quelques dixièmes de point."
+  }
+]

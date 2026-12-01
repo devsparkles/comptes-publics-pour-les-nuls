@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allSources, observationsBySource } from '../../lib/data';
+
+const sources = allSources().map((s) => ({ ...s, count: observationsBySource(s.id).length }));
+const nf = new Intl.NumberFormat('fr-FR');
+---
+<Base title="Sources" description="Toutes les sources de données utilisées sur le site, avec leur date de mise à jour.">
+  <h1>Sources</h1>
+  <p class="lead">Chaque chiffre du site provient de l'une de ces sources publiques, accessibles librement.</p>
+  <table class="table">
+    <thead><tr><th scope="col">Source</th><th scope="col">Éditeur</th><th scope="col">Mise à jour</th><th scope="col" class="num">Chiffres</th></tr></thead>
+    <tbody>
+      {sources.map((s) => (
+        <tr>
+          <td><a href={`/sources/${s.id}/`}>{s.titre}</a></td>
+          <td>{s.editeur}</td>
+          <td>{s.mise_a_jour}</td>
+          <td class="num">{nf.format(s.count)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>Toutes les données sont téléchargeables au format CSV dans le <a href="https://github.com/devsparkles/comptes-publics-pour-les-nuls/tree/main/data/canonical">dépôt du projet</a>.</p>
+</Base>

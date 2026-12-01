@@ -1,14 +1,13 @@
 ---
 import '../styles/global.css';
 import { IS_PRODUCTION } from '../lib/env';
+import { REPO_URL, SITE_NAME } from '../lib/site';
 
 interface Props {
   title: string;
   description: string;
 }
 const { title, description } = Astro.props;
-const SITE_NAME = 'Comptes publics pour les nuls';
-const REPO_URL = 'https://github.com/devsparkles/comptes-publics-pour-les-nuls';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === 'Accueil' ? SITE_NAME : `${title} · ${SITE_NAME}`;
 ---
@@ -43,6 +42,14 @@ const fullTitle = title === 'Accueil' ? SITE_NAME : `${title} · ${SITE_NAME}`;
     </main>
     <footer class="site-footer">
       <div class="container">
+        <nav aria-label="Pied de page">
+          <ul class="footer-links">
+            <li><a href="/methodologie/">Méthodologie</a></li>
+            <li><a href="/sources/">Sources</a></li>
+            <li><a href="/glossaire/">Glossaire</a></li>
+            <li><a href="/corrections/">Corrections</a></li>
+          </ul>
+        </nav>
         <p>Projet citoyen indépendant et open source, sans lien avec la Cour des comptes ni avec aucune administration.</p>
         <p><a href={REPO_URL}>Code source</a> · Code sous licence MIT · Données sous Licence Ouverte Etalab 2.0</p>
       </div>

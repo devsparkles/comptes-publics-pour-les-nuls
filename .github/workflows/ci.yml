@@ -29,6 +29,7 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - run: npm run check:noindex
       - run: SITE_ENV=production npm run build && SITE_ENV=production npm run check:noindex

@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { corrections } from '../lib/data';
+import { REPO_URL } from '../lib/site';
+
+const items = corrections().sort((a, b) => b.date.localeCompare(a.date));
+---
+<Base title="Journal des corrections" description="Toutes les erreurs signalées et corrigées sur le site.">
+  <h1>Journal des corrections</h1>
+  <p class="lead">Toute erreur confirmée est corrigée et inscrite ici, avec la valeur avant et après.</p>
+  {items.length === 0 ? (
+    <p>Aucune correction pour l'instant.</p>
+  ) : (
+    <table class="table">
+      <thead><tr><th scope="col">Date</th><th scope="col">Chiffre</th><th scope="col">Avant</th><th scope="col">Après</th><th scope="col">Motif</th></tr></thead>
+      <tbody>
+        {items.map((c) => (
+          <tr>
+            <td>{c.date}</td>
+            <td><code>{c.observation_id}</code></td>
+            <td>{c.avant}</td>
+            <td>{c.apres}</td>
+            <td>{c.signalement_url ? <a href={c.signalement_url}>{c.motif}</a> : c.motif}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+  <p>Vous avez repéré une erreur ? <a href={`${REPO_URL}/issues/new?template=erreur-donnee.md`}>Signalez-la</a>.</p>
+</Base>

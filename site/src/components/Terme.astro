@@ -1,0 +1,15 @@
+---
+/** Terme du glossaire avec sa définition en popover. Le build échoue si l'id n'existe pas. */
+import { getTerme } from '../lib/data';
+import { nextDomId } from '../lib/site';
+
+interface Props { id: string; }
+const { id } = Astro.props;
+const terme = getTerme(id);
+const popoverId = nextDomId('terme');
+---
+<span class="terme"><button type="button" class="terme__mot" popovertarget={popoverId}><slot /></button><span id={popoverId} popover class="chiffre__popover" role="dialog" aria-label={`Définition : ${terme.terme}`}>
+    <strong class="chiffre__titre">{terme.terme}</strong>
+    <span class="chiffre__ligne">{terme.definition}</span>
+    <span class="chiffre__ligne"><a href={`/glossaire/#${id}`}>Tout le glossaire</a></span>
+  </span></span>

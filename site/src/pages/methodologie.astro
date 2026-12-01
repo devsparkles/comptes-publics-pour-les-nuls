@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Terme from '../components/Terme.astro';
+import { REPO_URL } from '../lib/site';
+---
+<Base title="Méthodologie" description="Comment les chiffres du site sont collectés, vérifiés et présentés.">
+  <h1>Méthodologie</h1>
+  <p class="lead">Ce site ne produit aucun chiffre : il rassemble, vérifie et explique des données publiques officielles.</p>
+
+  <h2>Nos règles</h2>
+  <ol class="list">
+    <li><strong>Pas de chiffre sans source.</strong> Cliquez sur n'importe quel chiffre souligné pour voir d'où il vient. Si un chiffre n'a pas de source, le site refuse de se construire.</li>
+    <li><strong>Neutralité.</strong> Nous décrivons, nous ne jugeons pas. Les mêmes règles s'appliquent à tous les sujets.</li>
+    <li><strong>Reproductibilité.</strong> Le programme qui collecte les données est <a href={REPO_URL}>public</a>. N'importe qui peut le relancer et obtenir les mêmes chiffres.</li>
+    <li><strong>Corrections publiques.</strong> Toute erreur signalée et confirmée est corrigée et inscrite au <a href="/corrections/">journal des corrections</a>.</li>
+  </ol>
+
+  <h2>D'où viennent les données</h2>
+  <p>
+    Pour comparer les pays, nous utilisons <strong>Eurostat</strong>, l'office statistique de l'Union européenne. Il classe les dépenses
+    de toutes les <Terme id="apu">administrations publiques</Terme> selon la même nomenclature, la <Terme id="cofog">COFOG</Terme>, pour tous les pays européens.
+    C'est la seule façon de comparer des choses comparables.
+  </p>
+  <p>
+    Pour le détail du budget de l'État (ministères, effectifs, niches fiscales), nous utiliserons les documents budgétaires français.
+    Leurs périmètres sont différents de ceux d'Eurostat : <strong>nous ne mélangeons jamais les deux dans un même graphique</strong>, et nous expliquons les écarts.
+  </p>
+
+  <h2>Les calculs</h2>
+  <p>
+    Certains chiffres sont calculés à partir d'autres, par exemple les dépenses en euros par habitant
+    (dépense en euros divisée par la population, les deux venant d'Eurostat). La formule exacte est affichée dans la fiche de chaque chiffre.
+  </p>
+
+  <h2>Les documents en PDF et l'IA</h2>
+  <p>
+    Certaines informations n'existent que dans des rapports PDF (Cour des comptes, annexes budgétaires). Une IA tournant sur notre propre
+    machine propose le chiffre <em>et la phrase exacte du document</em> qui le contient. Un programme vérifie que cette phrase figure mot pour mot
+    à la page indiquée, puis une personne valide. L'IA ne publie jamais seule.
+  </p>
+
+  <h2>Données provisoires</h2>
+  <p>Les chiffres de l'année la plus récente sont souvent <Terme id="provisoire">provisoires</Terme> : ils sont signalés comme tels.</p>
+</Base>

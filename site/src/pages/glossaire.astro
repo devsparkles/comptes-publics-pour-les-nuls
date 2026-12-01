@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { allTermes } from '../lib/data';
+---
+<Base title="Glossaire" description="Les mots des finances publiques, expliqués simplement.">
+  <h1>Glossaire</h1>
+  <p class="lead">Les mots des finances publiques, expliqués simplement.</p>
+  <dl class="glossaire">
+    {allTermes().map((t) => (
+      <div id={t.id}>
+        <dt>{t.terme}</dt>
+        <dd>{t.definition}</dd>
+      </div>
+    ))}
+  </dl>
+</Base>
